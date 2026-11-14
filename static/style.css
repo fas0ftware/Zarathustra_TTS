@@ -1,0 +1,30 @@
+:root { --accent: #c4a7ff; }
+@media (prefers-color-scheme: light) { :root { --accent: #6d46c9; } }
+
+.counter, .traits { margin: -.4rem 0 .9rem; font-family: var(--mono); font-size: .78rem; }
+.sliders { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+.sliders output { color: var(--accent); font-family: var(--mono); text-transform: none; letter-spacing: 0; margin-left: .25rem; }
+.check { display: flex; gap: .5rem; align-items: center; font-size: .9rem; margin: .2rem 0 1rem; }
+.wide { width: 100%; }
+.section-title.first { margin-top: 0; }
+
+.library { display: grid; gap: .8rem; }
+.item { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.item--playing { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.item__head { display: flex; align-items: center; gap: .9rem; padding: .85rem 1rem; cursor: pointer; }
+.item__title { flex: 1; min-width: 0; }
+.item__title h3 { margin: 0; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item__title p { margin: .1rem 0 0; font-family: var(--mono); font-size: .75rem; }
+.duration { color: var(--muted); font-size: .9rem; }
+.play { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink); font-size: .95rem; cursor: pointer; }
+.progress { height: 4px; background: var(--panel-2); cursor: pointer; }
+.progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s linear; }
+.item__body { display: none; padding: .9rem 1rem 1rem; border-top: 1px solid var(--line); }
+.item--open .item__body { display: block; }
+.cues { max-height: 15rem; overflow: auto; margin-bottom: .9rem; padding-right: .3rem; }
+.excerpt { margin: 0; color: var(--muted); line-height: 1.6; }
+.cue { display: grid; grid-template-columns: 3.2rem 1fr; gap: .6rem; margin: 0; padding: .3rem .5rem; border-radius: 8px; color: var(--muted); line-height: 1.5; }
+.cue__time { font-size: .75rem; padding-top: .15rem; }
+.cue--now { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
+@media (max-width: 40rem) { .sliders { grid-template-columns: 1fr; } }
+.row--voice > :first-child { flex: 1.6; }

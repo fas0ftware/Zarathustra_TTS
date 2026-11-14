@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 import edge_tts
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 DEFAULT_VOICE = "en-GB-RyanNeural"  # British English, academic and authoritative
 

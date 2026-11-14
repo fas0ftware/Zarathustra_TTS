@@ -3,15 +3,17 @@
 > *"Man is a rope, tied between beast and overman - a rope over an abyss."* - F. Nietzsche
 
 [![CI](https://github.com/fas0ftware/Zarathustra_TTS/actions/workflows/ci.yml/badge.svg)](https://github.com/fas0ftware/Zarathustra_TTS/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-2.0.0-blue)
+![Version](https://img.shields.io/badge/version-2.1.0-blue)
 ![Python](https://img.shields.io/badge/python-3.10%2B-yellow)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 A text-to-speech engine that turns long scripts into narrated audio **and matching SRT subtitles**. Built on Microsoft Edge's neural voices (via [`edge-tts`](https://github.com/rany2/edge-tts)), no API key required, designed to be dropped into larger content pipelines.
 
-![Live run](docs/demo.svg)
+![Zarathustra Web: a narration playing with its current subtitle line highlighted, next to the script editor and voice settings](docs/web.png)
 
 ## ◼ Features
+
+- **Zarathustra Web** – `python web.py`: write or paste a script, pick a language and voice, set rate, pitch and volume, generate. Every narration stays in a library: play it while the current subtitle line is highlighted, jump anywhere, download the mp3 and `.srt`.
 
 - **Neural voices** – 400+ voices in 100+ locales; default persona `en-GB-RyanNeural` (academic, authoritative).
 - **Subtitles** – `--srt` writes a sentence-timed `.srt` file next to every audio file (ready for video editors and YouTube).
@@ -80,9 +82,23 @@ Man is a rope, tied between beast and overman.
 A rope over an abyss.
 ```
 
+### Web interface
+
+```bash
+python web.py                 # http://127.0.0.1:8742, narrations are kept in ./narrations
+python web.py --dir ~/audio   # somewhere else
+```
+
+It listens on 127.0.0.1 only, accepts requests only from its own page (Host and Origin
+checks), sends a strict Content-Security-Policy and shows script text only as text. Voice,
+rate, pitch and volume are validated before anything is sent, and one narration is generated
+at a time. As with the command line, the text goes to Microsoft's online speech service.
+
+![Live run](docs/demo.svg)
+
 ## ◼ Tests
 
-The suite replaces Edge-TTS with an in-memory fake, so it runs offline in well under a second. It covers settings validation, retries, atomic writes, SRT output, batch mode, stdin input, BOM/UTF-8 handling and the CLI exit codes.
+The suite replaces Edge-TTS with an in-memory fake, so it runs offline in well under a second. It covers settings validation, retries, atomic writes, SRT output, batch mode, stdin input, BOM/UTF-8 handling and the CLI exit codes; and the web interface (library, files that cannot leave their folder, subtitle parsing, one job at a time, Host/Origin/size guards).
 
 ```bash
 pip install -r requirements-dev.txt
@@ -103,8 +119,10 @@ Every push runs [bandit](https://github.com/PyCQA/bandit) (static analysis) and 
 Zarathustra_TTS/
 ├── voice_engine.py      # VoiceEngine class, validation, retries, voice listing
 ├── main.py              # Command-line interface (single, batch, stdin)
+├── web.py, web_base.py  # Zarathustra Web (local browser interface)
+├── static/              # its page, script and styles
 ├── script.txt           # Sample input text
-├── tests/test_engine.py # Offline test suite
+├── tests/               # Offline test suite (engine and web)
 ├── docs/                # README images, sample subtitle
 └── .github/workflows/ci.yml
 ```
@@ -116,6 +134,8 @@ Zarathustra_TTS/
 - Subtitle timing is per sentence, as reported by the voice service.
 
 ## ◼ Changelog
+
+- **2.1.0** – Zarathustra Web: local browser studio with voice picker, sliders, a narration library, subtitle-following playback and downloads.
 
 - **2.0.0** – SRT subtitles, batch folders, stdin input, volume control, setting validation, retries with back-off, atomic writes, `--list-voices`, `--version`, pytest suite (25 tests), CI with security scanning.
 - **1.0.0** – Single-file narration with voice/rate/pitch options.

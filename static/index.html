@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zarathustra</title>
+  <link rel="icon" href="/static/zarathustra.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/ui.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="/static/zarathustra.svg" alt="" width="28" height="28">
+      <span class="brand__name">Zarathustra</span>
+      <span class="brand__tag">voice engine</span>
+      <span class="pill" id="version"></span>
+    </div>
+    <span class="note">Neural voices via Edge-TTS · text is sent to Microsoft's speech service</span>
+  </header>
+
+  <main class="page layout">
+    <section class="panel" aria-labelledby="new-title">
+      <h1 class="panel__title" id="new-title">New narration</h1>
+      <form id="form" novalidate>
+        <label class="field"><span class="field__label">Title (optional)</span>
+          <input type="text" name="title" maxlength="80" placeholder="Episode 12 – intro"></label>
+        <label class="field"><span class="field__label">Script</span>
+          <textarea name="text" rows="11" maxlength="20000" required placeholder="Paste the text to narrate…"></textarea></label>
+        <p class="note counter" id="counter">0 words</p>
+        <div class="row row--voice">
+          <label class="field"><span class="field__label">Language</span><select id="locale"></select></label>
+          <label class="field field--voice"><span class="field__label">Voice</span><select name="voice" id="voice"></select></label>
+        </div>
+        <p class="note traits" id="traits"></p>
+        <div class="sliders">
+          <label class="field"><span class="field__label">Rate <output id="rate-out">+0%</output></span>
+            <input type="range" name="rate" min="-50" max="50" step="5" value="0"></label>
+          <label class="field"><span class="field__label">Pitch <output id="pitch-out">+0Hz</output></span>
+            <input type="range" name="pitch" min="-20" max="20" step="1" value="0"></label>
+          <label class="field"><span class="field__label">Volume <output id="volume-out">+0%</output></span>
+            <input type="range" name="volume" min="-50" max="50" step="5" value="0"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="srt" checked> Subtitles (.srt), timed per sentence</label>
+        <p class="error" id="error" role="alert" hidden></p>
+        <button class="btn btn--primary wide" type="submit" id="go">Generate narration</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="lib-title">
+      <h2 class="section-title first" id="lib-title">Library</h2>
+      <div id="library" class="library"></div>
+    </section>
+  </main>
+</body>
+</html>
