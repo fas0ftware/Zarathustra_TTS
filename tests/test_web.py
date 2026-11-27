@@ -52,6 +52,15 @@ def test_generate_list_files_and_delete(studio):
     assert studio.items() == [] and not list(studio.folder.glob("*.mp3"))
 
 
+def test_turkish_title_downloads(studio):
+    # HTTP headers are Latin-1: "ş" in the file name used to crash the response (empty reply)
+    item = studio.generate("Merhaba.", "tr-TR-EmelNeural", "+0%", "+0Hz", "+0%", True, "Kuşların şarkısı İstanbul'da")
+    header = studio.file(item["id"], "mp3")[2]["Content-Disposition"]
+    header.encode("latin-1")
+    assert 'filename="Kuslarin-sarkisi-Istanbul-da.mp3"' in header
+    assert "filename*=UTF-8''Ku%C5%9Flar%C4%B1n" in header
+
+
 def test_bad_settings_and_empty_text_are_400(studio):
     for kwargs in ({"voice": "en GB; rm"}, {"rate": "fast"}, {"pitch": "+2"}, {"volume": "loud"}):
         args = {"voice": "en-GB-RyanNeural", "rate": "+0%", "pitch": "+0Hz", "volume": "+0%"} | kwargs
@@ -120,6 +129,10 @@ class TestHttp:
         assert self.call("GET", f"/api/files/{item_id}.mp3")[0] == 200
         assert json.loads(self.call("GET", f"/api/cues/{item_id}")[1])[0]["text"] == "Hello there."
         assert self.call("POST", "/api/library/delete", {"id": item_id})[0] == 200
+        status, data = self.call("POST", "/api/generate", {"text": "Merhaba.", "voice": "tr-TR-EmelNeural", "title": "Şiir ğüçö"})
+        item_id = json.loads(data)["id"]
+        assert self.call("GET", f"/api/files/{item_id}.mp3")[0] == 200
+        assert self.call("GET", f"/api/files/{item_id}.srt")[0] == 200
 
     def test_guards(self):
         assert self.call("GET", "/api/library", Host="evil.example")[0] == 403

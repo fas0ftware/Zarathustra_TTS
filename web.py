@@ -15,9 +15,11 @@ import re
 import sys
 import threading
 import time
+import unicodedata
 import uuid
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import quote
 
 import voice_engine
 from web_base import App, HttpError, field
@@ -110,9 +112,20 @@ class Studio:
         if not path.is_file():
             raise HttpError(404, "not found")
         item = next((i for i in self.items() if i.get("id") == item_id), {})
-        name = re.sub(r"[^\w-]+", "-", item.get("title", "narration")).strip("-")[:50] or "narration"
         ctype = "audio/mpeg" if kind == "mp3" else "text/plain; charset=utf-8"
-        return path.read_bytes(), ctype, {"Content-Disposition": f'inline; filename="{name}.{kind}"'}
+        return path.read_bytes(), ctype, {"Content-Disposition": disposition(item.get("title", ""), kind)}
+
+
+ASCII = str.maketrans("ıİşŞğĞçÇöÖüÜ", "iIsSgGcCoOuU")
+
+
+def disposition(title, kind):
+    """Content-Disposition for a narration's file. HTTP headers are Latin-1 only, so a title like
+    "Kuşlar" gets an ASCII fallback name plus the real one in RFC 5987 form (filename*)."""
+    name = re.sub(r"[^\w-]+", "-", title).strip("-")[:50] or "narration"
+    plain = unicodedata.normalize("NFKD", name.translate(ASCII)).encode("ascii", "ignore").decode()
+    plain = re.sub(r"[^A-Za-z0-9_-]+", "-", plain).strip("-") or "narration"
+    return f"inline; filename=\"{plain}.{kind}\"; filename*=UTF-8''{quote(name)}.{kind}"
 
 
 def parse_srt(text):

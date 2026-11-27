@@ -143,7 +143,16 @@ async function play(item, node) {
   node.classList.add("item--open", "item--playing");
   const cues = item.srt ? await loadCues(item.id, node) : [];
   // fetched as a blob so seeking works without HTTP range support
-  const blob = await (await fetch(`/api/files/${item.id}.mp3`)).blob();
+  let blob;
+  try {
+    const response = await fetch(`/api/files/${item.id}.mp3`);
+    if (!response.ok) throw new Error(`the audio file could not be loaded (HTTP ${response.status})`);
+    blob = await response.blob();
+  } catch (error) {
+    node.classList.remove("item--playing");
+    toast(error.message.startsWith("the audio") ? error.message : "The audio file could not be loaded: is Zarathustra still running?");
+    return;
+  }
   const audio = new Audio(URL.createObjectURL(blob));
   playing = { id: item.id, audio, cues, node };
   const button = node.querySelector(".play");
